@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+logs/
+wandb/
+*.pth
+*.pth.tar
+.DS_Store

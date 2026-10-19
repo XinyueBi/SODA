@@ -1,0 +1,17 @@
+name: SODA
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pytorch=2.4.1
+  - torchvision=0.19.1
+  - pytorch-cuda=12.1
+  - numpy
+  - pyyaml
+  - tqdm
+  - pip
+  - pip:
+      - opencv-python==4.10.0.84
+      - wandb  # optional, only for --wandb / WANDB=1
