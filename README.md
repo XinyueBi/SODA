@@ -40,6 +40,7 @@
 - [Running SODA](#-running-soda)
 - [Reproduction Settings](#-reproduction-settings)
 - [Distilled Images](#-distilled-images)
+- [Distilled Datasets](#-distilled-datasets)
 - [Citation](#-citation)
 
 ## 🚀 Overview
@@ -406,9 +407,11 @@ SODA produces synthetic images with clean backgrounds, well-defined foreground o
   </tr>
 </table>
 
-## 🙏 Acknowledgements
+## 🧬 Distilled Datasets
 
-This code builds on [SRe<sup>2</sup>L](https://github.com/VILA-Lab/SRe2L) (recover / FKD relabel / validate), [RDED](https://github.com/LINs-lab/RDED) (patch initialisation) and [FADRM](https://github.com/Jiacheng8/FADRM) (data-residual matching).
+👉 **Coming soon!** All distilled datasets will be released on Google Drive.
+
+> 💡 *This will include distilled versions of CIFAR-100, Tiny-ImageNet, ImageNet-1K, ImageNette and ImageWoof.*
 
 ## 📄 License
 
