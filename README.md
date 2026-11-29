@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://neurips.cc/"><img src="https://img.shields.io/badge/NeurIPS-2026-8A2BE2" alt="NeurIPS 2026"></a>
+  <a href="https://neurips.cc/virtual/2026/poster/150571"><img src="https://img.shields.io/badge/NeurIPS-2026-8A2BE2" alt="NeurIPS 2026"></a>
   <!-- TODO: arXiv badge -->
   <a href="https://drive.google.com/file/d/1lKGQf-w9b79r1g0AE_sxl7yXDSNgcZMW/view"><img src="https://img.shields.io/badge/GoogleDrive-Patches-blue?logo=google-drive&logoColor=white" alt="Patches"></a>
   <img src="https://img.shields.io/badge/Python-3.10-blue.svg" alt="Python 3.10">
