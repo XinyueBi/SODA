@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Python-3.10-blue.svg" alt="Python 3.10">
   <img src="https://img.shields.io/badge/PyTorch-2.4.1-ee4c2c?logo=pytorch&logoColor=white" alt="PyTorch 2.4.1">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/github/stars/XinyueBi/SODA" alt="GitHub stars">
+  <a href="https://huggingface.co/XinyueBi/SODA"><img src="https://img.shields.io/badge/Hugging%20Face-SODA-FFD21E?logo=huggingface&logoColor=white" alt="SODA on Hugging Face"></a>
 </p>
 
 ## 📰 News
@@ -41,6 +41,7 @@
 - [Reproduction Settings](#-reproduction-settings)
 - [Distilled Images](#-distilled-images)
 - [Distilled Datasets](#-distilled-datasets)
+- [Pre-trained Models](#-pre-trained-models)
 - [Citation](#-citation)
 
 ## 🚀 Overview
@@ -159,14 +160,15 @@ The code runs with Python 3.10, PyTorch 2.4.1 and torchvision 0.19.1 on CUDA 12.
 
 ### 📁 Step 3: Download the required files
 
+See [Step 1: Download the pre-trained teachers](#-step-1-download-the-pre-trained-teachers) for checkpoint placement.
+
 - 🔗 [**Initial patches**](https://drive.google.com/file/d/1lKGQf-w9b79r1g0AE_sxl7yXDSNgcZMW/view) (`patches.tar.gz`). Every synthetic image starts from a real patch selected from the training set. The patch set used by each setting is listed in [Reproduction Settings](#-reproduction-settings).
-- 🔗 **CIFAR-100 IPC=1 only:** the CIFAR-100 teacher pool released with [FADRM](https://github.com/Jiacheng8/FADRM) (see the pretrained models in its README): `ResNet18.pth`, `Densenet121.pth`, `MobileNetV2.pth` and `ShuffleNetV2_0_5.pth`. Place them in `Main_Data_Path/pretrained_models/cifar100_fadrm/`. All other teachers are trained with the scripts below.
 
 ### 📝 Step 4: Set the paths in `config.sh`
 
 | Variable | Content |
 |---|---|
-| `train_data_dir` | Real training sets: `<train_data_dir>/<dataset>/train/<class>/*`. Only needed to train teachers. |
+| `train_data_dir` | Real training sets: `<train_data_dir>/<dataset>/train/<class>/*`. Only needed for optional teacher training from scratch. |
 | `val_dir` | Real test sets: `<val_dir>/<dataset>/<class>/*`. |
 | `patch_dir` | The extracted patches, i.e. the folder that contains the `<dataset>/` directories: `<patch_dir>/<dataset>/<patch set>/<class:05d>/class<class:05d>_id<image id:05d>.jpg`. |
 | `Main_Data_Path` | Output root for teachers, synthetic images, soft labels and student checkpoints. |
@@ -175,45 +177,22 @@ The code runs with Python 3.10, PyTorch 2.4.1 and torchvision 0.19.1 on CUDA 12.
 
 ## 🧪 Running SODA
 
-SODA has four stages. Every stage is skipped when its output already exists.
+Download the pre-trained teachers, then run recover, relabel and validate.
 
 | Stage | Code | What it does |
 |---|---|---|
-| 🏋 **squeeze** | `squeeze/` | Trains the teacher pool (ResNet-18, DenseNet-121, MobileNetV2, ShuffleNetV2) on the real training set. |
+| 🤗 **Download teachers** | [Hugging Face](https://huggingface.co/XinyueBi/SODA) | Download the pre-trained teacher checkpoints for your experiment. |
 | 🧬 **recover** | `recover/recover.py` | Synthesises the images with Deferred + Selective BN Alignment, starting from real patches. One teacher per iteration in round robin; four stages of 500 iterations, with `x ← 0.5·x + 0.5·patch` between stages. |
 | 🏷 **relabel** | `relabel/relabel.py` | Saves the crops, flips, CutMix parameters and averaged teacher logits of every batch of every epoch (FKD soft labels). |
 | 📊 **validate** | `validate/train_fkd.py` | Trains a ResNet-18/50/101 student from scratch on the soft labels (KL, temperature 20, AdamW) and reports top-1 on the real test set. |
 
-### 🏋 Step 1: Train the teachers
+### 🏋 Step 1: Download the pre-trained teachers
 
-Each teacher run (one pool, one number of epochs) has its own script in `squeeze/scripts/<dataset>/`. The run used by each setting is listed in [Reproduction Settings](#-reproduction-settings).
+Download the checkpoints for your experiment from [Pre-trained Models](#-pre-trained-models). Use [Reproduction Settings](#-reproduction-settings) to select the teacher pool and checkpoint epochs.
 
-```bash
-# only the runs a setting needs, e.g. ImageWoof IPC=1 and ImageNet-1K
-GPU=0 bash squeeze/scripts/imagewoof/train_all_rc_e10.sh
-GPUS=0,1,2,3 bash squeeze/scripts/imagenet1k/train_all_rc_e90.sh            # 4-GPU DDP
-GPU=0 ARCHS="resnet18" bash squeeze/scripts/cifar100/train_all_rc_e50.sh    # a single teacher
-
-# every run of a dataset
-GPU=0 bash squeeze/scripts/train_teachers.sh cifar100
-GPU=0 bash squeeze/scripts/train_teachers.sh tiny_imagenet
-GPU=0 bash squeeze/scripts/train_teachers.sh imagenet-nette
-GPU=0 GPUS=0,1,2,3 bash squeeze/scripts/train_teachers.sh imagewoof          # 300-epoch run uses 4-GPU DDP
-GPUS=0,1,2,3 bash squeeze/scripts/train_teachers.sh imagenet1k               # 4-GPU DDP
-```
-
-Checkpoints go to `Main_Data_Path/pretrained_models/<dataset>/<arch>_e<epochs>_rc/snapshots/<Arch>_ep<NNNN>.pth`, and logs to `logs/squeeze/`. The four teachers of a run share one config, `squeeze/configs/<dataset>_resnet18_e<epochs>_randomcrop.yml`; the scripts select the architecture with `--model`.
-
-<details>
-<summary>Train a single teacher by hand</summary>
-
-```bash
-python squeeze/train.py --config squeeze/configs/cifar100_resnet18_e50_randomcrop.yml --model DenseNet121 \
-    --snapshot-epochs 50 --train-dir <train_data_dir>/cifar100/train --val-dir <val_dir>/cifar100 \
-    --output-dir <Main_Data_Path>/pretrained_models/cifar100/densenet121_e50_rc
-```
-
-</details>
+- Place SODA-trained checkpoints at `Main_Data_Path/pretrained_models/<dataset>/<arch>_e<epochs>_rc/snapshots/<Arch>_ep<NNNN>.pth`.
+- For CIFAR-100 IPC=1, place the FADRM teacher pool in `Main_Data_Path/pretrained_models/cifar100_fadrm/`. The expected filenames are `ResNet18.pth`, `Densenet121.pth`, `MobileNetV2.pth` and `ShuffleNetV2_0_5.pth`. The original weights are also available from [FADRM](https://github.com/Jiacheng8/FADRM).
+- For ImageNet-1K runs that use torchvision weights, follow the teacher selection in [Reproduction Settings](#-reproduction-settings).
 
 ### 🧬 Step 2: Recover → relabel → validate
 
@@ -409,9 +388,11 @@ SODA produces synthetic images with clean backgrounds, well-defined foreground o
 
 ## 🧬 Distilled Datasets
 
-👉 **Coming soon!** All distilled datasets will be released on Google Drive.
+Download the distilled images for CIFAR-100, Tiny-ImageNet, ImageNet-1K, ImageNette and ImageWoof from the [SODA dataset repository on Hugging Face](https://huggingface.co/datasets/XinyueBi/SODA_distilled_dataset).
 
-> 💡 *This will include distilled versions of CIFAR-100, Tiny-ImageNet, ImageNet-1K, ImageNette and ImageWoof.*
+## 🤗 Pre-trained Models
+
+Download the pre-trained teacher checkpoints from the [SODA model repository on Hugging Face](https://huggingface.co/XinyueBi/SODA). See [Reproduction Settings](#-reproduction-settings) for the teacher pool used in each experiment.
 
 ## 📄 License
 
