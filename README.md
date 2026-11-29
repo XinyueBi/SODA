@@ -391,7 +391,7 @@ Download the distilled images for CIFAR-100, Tiny-ImageNet, ImageNet-1K, ImageNe
 
 ## 🤗 Pre-trained Models
 
-Download the pre-trained teacher checkpoints, including those for CIFAR-100 IPC=1, from the [SODA model repository on Hugging Face](https://huggingface.co/XinyueBi/SODA). See [Reproduction Settings](#-reproduction-settings) for the teacher pool used in each experiment.
+Download the pre-trained teacher checkpoints for all datasets from the [SODA model repository on Hugging Face](https://huggingface.co/XinyueBi/SODA). See [Reproduction Settings](#-reproduction-settings) for the teacher pool used in each experiment.
 
 ## 📄 License
 
