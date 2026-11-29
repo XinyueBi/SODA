@@ -191,7 +191,6 @@ Download the pre-trained teachers, then run recover, relabel and validate.
 Download the checkpoints for your experiment from [Pre-trained Models](#-pre-trained-models). Use [Reproduction Settings](#-reproduction-settings) to select the teacher pool and checkpoint epochs.
 
 - Place SODA-trained checkpoints at `Main_Data_Path/pretrained_models/<dataset>/<arch>_e<epochs>_rc/snapshots/<Arch>_ep<NNNN>.pth`.
-- For CIFAR-100 IPC=1, place the FADRM teacher pool in `Main_Data_Path/pretrained_models/cifar100_fadrm/`. The expected filenames are `ResNet18.pth`, `Densenet121.pth`, `MobileNetV2.pth` and `ShuffleNetV2_0_5.pth`. The original weights are also available from [FADRM](https://github.com/Jiacheng8/FADRM).
 - For ImageNet-1K runs that use torchvision weights, follow the teacher selection in [Reproduction Settings](#-reproduction-settings).
 
 ### 🧬 Step 2: Recover → relabel → validate
@@ -392,7 +391,7 @@ Download the distilled images for CIFAR-100, Tiny-ImageNet, ImageNet-1K, ImageNe
 
 ## 🤗 Pre-trained Models
 
-Download the pre-trained teacher checkpoints from the [SODA model repository on Hugging Face](https://huggingface.co/XinyueBi/SODA). See [Reproduction Settings](#-reproduction-settings) for the teacher pool used in each experiment.
+Download the pre-trained teacher checkpoints, including those for CIFAR-100 IPC=1, from the [SODA model repository on Hugging Face](https://huggingface.co/XinyueBi/SODA). See [Reproduction Settings](#-reproduction-settings) for the teacher pool used in each experiment.
 
 ## 📄 License
 
